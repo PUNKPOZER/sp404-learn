@@ -46,7 +46,9 @@ def _yin(y: np.ndarray, thresh: float = 0.18):
                 if 1 < t < tau_max:                       # parabolic refinement
                     a0, b0, c1 = row[t - 1], row[t], row[t + 1]
                     den = a0 - 2 * b0 + c1
-                    t = t + (0.5 * (a0 - c1) / den if abs(den) > 1e-12 else 0.0)
+                    shift = 0.5 * (a0 - c1) / den if abs(den) > 1e-12 else 0.0
+                    if abs(shift) <= 1.0:         # a real dip moves the lag by half a step at most; three all but equal values (near silence) give any number
+                        t = t + shift
                 f0[i] = SR / t; clarity[i] = 1 - min(1.0, row[int(round(t))])
     return f0, clarity, rms
 
